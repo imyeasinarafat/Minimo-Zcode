@@ -1,0 +1,36 @@
+# Minimo — run the app (and its scheduler worker) in Docker. Copy to .env.docker and fill in.
+#   cp docker/.env.docker.example docker/.env.docker
+# The app still needs a Supabase project for its data; Minimo mode removes the sign-in and Orgo, not the database.
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+    environment:
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:3000}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+      APP_DB_SECRET: ${APP_DB_SECRET}
+      SESSION_SECRET: ${SESSION_SECRET}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY}
+      CRON_SECRET: ${CRON_SECRET}
+      OPENMAN_MINIMO: "1"
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment:
+      APP_URL: http://app:3000
+      CRON_SECRET: ${CRON_SECRET}
+      WORKER_EVERY_MS: "60000"
+    entrypoint: ["node", "scripts/worker.mjs"]
+    depends_on:
+      - app
+    restart: unless-stopped

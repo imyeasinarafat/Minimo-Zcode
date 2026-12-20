@@ -29,27 +29,26 @@ Or in Docker (app + scheduler worker):
 docker compose -f docker/docker-compose.yml --env-file docker/.env.docker up --build
 ```
 
-## Get this repo to the full codebase
+## Get the full codebase
 
-The complete patched codebase is upstream OpenMan plus one patch. Two ways in:
+The fork files live on `main` of this repo; the rest of the app is upstream OpenMan. One script joins them — from a machine logged in to GitHub:
 
-1. **One script** (needs git + a machine logged in to GitHub):
+```bash
+bash setup/sync-from-upstream.sh
+```
 
-   ```bash
-   bash setup/sync-from-upstream.sh
-   ```
+It clones upstream, checks out the fork files listed below from this repo, and pushes the complete codebase here.
 
-   It clones upstream OpenMan, applies `setup/minimo-openman.patch`, and force-pushes the result here.
+Manual equivalent:
 
-2. **Manual**:
-
-   ```bash
-   git clone https://github.com/nickvasilescu/openman.git minimo && cd minimo
-   curl -fsSL https://raw.githubusercontent.com/imyeasinarafat/Minimo-Zcode/main/setup/minimo-openman.patch -o minimo.patch
-   git apply minimo.patch
-   git remote add mine https://github.com/imyeasinarafat/Minimo-Zcode.git
-   git push -f mine HEAD:main
-   ```
+```bash
+git clone https://github.com/nickvasilescu/openman.git minimo && cd minimo
+git remote add mine https://github.com/imyeasinarafat/Minimo-Zcode.git && git fetch mine main
+git checkout mine/main -- README.md README-MINIMO.md docs/minimo.md .env.example src/config/brand.ts \
+  src/lib/session/bypass.ts src/lib/session/index.ts src/lib/supabase/config.ts src/lib/computer-provider docker
+git commit -am "Minimo: open, no sign-in, no Orgo"
+git push -f mine HEAD:main
+```
 
 ## Roadmap: the Docker sandbox
 
